@@ -4,6 +4,7 @@ import {
   groupAmountByCategory,
   computeProfit,
   computeBusinessScore,
+  computeBusinessHealth,
   getTrailingDateWindow
 } from '../utils/calculations.js';
 
@@ -154,6 +155,58 @@ export const dashboardService = {
     return {
       maxAbsProfit,
       points: normalizedPoints
+    };
+  },
+
+  async getBusinessHealth(date, businessId = 'all', days = 7) {
+    const [daily, trend] = await Promise.all([
+      this.getDailySummary(date, businessId),
+      this.getProfitTrend(date, businessId, days)
+    ]);
+    const series = trend.points.map((p) => p.profit);
+    return computeBusinessHealth(daily.totalSales, daily.totalExpenses, series);
+  },
+
+  async getBusinessComparison(date, businessIds = [], days = 7) {
+    const ids = Array.isArray(businessIds) ? businessIds.filter(Boolean) : [];
+    if (!ids.length) {
+      return { rows: [], bestBusinessId: null };
+    }
+
+    const snapshots = await Promise.all(ids.map(async (id) => {
+      const [daily, health] = await Promise.all([
+        this.getDailySummary(date, id),
+        this.getBusinessHealth(date, id, days)
+      ]);
+      const expenseRatio = daily.totalSales > 0 ? (daily.totalExpenses / daily.totalSales) * 100 : 0;
+      return {
+        businessId: id,
+        profit: daily.profit,
+        expenseRatio,
+        healthScore: health.score,
+        healthLabel: health.label
+      };
+    }));
+
+    const profits = snapshots.map((s) => s.profit);
+    const minProfit = Math.min(...profits);
+    const maxProfit = Math.max(...profits);
+
+    const rows = snapshots.map((row) => {
+      const profitNormalized = maxProfit === minProfit
+        ? 50
+        : ((row.profit - minProfit) / (maxProfit - minProfit)) * 100;
+      const performance = Math.round((row.healthScore * 0.7) + (profitNormalized * 0.3));
+      return {
+        ...row,
+        performance
+      };
+    });
+
+    const best = [...rows].sort((a, b) => b.performance - a.performance)[0] || null;
+    return {
+      rows: rows.sort((a, b) => b.performance - a.performance),
+      bestBusinessId: best ? best.businessId : null
     };
   }
 };

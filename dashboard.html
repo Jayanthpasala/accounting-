@@ -74,6 +74,41 @@
         </article>
       </section>
 
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Business Health</h2>
+        </div>
+        <div class="health-wrap">
+          <div class="health-score">
+            <span class="health-value" id="healthScoreValue">0</span>
+            <span class="health-scale">/100</span>
+          </div>
+          <span class="health-label poor" id="healthScoreLabel">Poor</span>
+          <p class="health-note" id="healthScoreNote">Profit margin, expense ratio, and consistency.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Multi-Business Comparison</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="txn-table comparison-table">
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Profit</th>
+                <th>Expense Ratio</th>
+                <th>Health</th>
+                <th>Performance</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody"></tbody>
+          </table>
+          <div class="table-empty" id="comparisonEmptyState">No business comparison data available.</div>
+        </div>
+      </section>
+
       <section class="content-grid">
         <article class="panel">
           <div class="panel-head">
@@ -88,6 +123,20 @@
           </div>
           <div class="trend-chart" id="profitTrendChart"></div>
         </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Advanced Insights</h2>
+        </div>
+        <div class="insights-list" id="insightsList"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Smart Alerts</h2>
+        </div>
+        <div class="alerts-list" id="smartAlertsList"></div>
       </section>
 
       <section class="panel">

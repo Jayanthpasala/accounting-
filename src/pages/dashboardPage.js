@@ -1,4 +1,6 @@
 import { dashboardService } from '../services/dashboardService.js';
+import { insightsService } from '../services/insightsService.js';
+import { alertService } from '../services/alertService.js';
 import { formatCurrency, formatDateISO } from '../utils/calculations.js';
 import { escapeHtml } from '../components/ui.js';
 
@@ -13,12 +15,19 @@ import { escapeHtml } from '../components/ui.js';
   const countSales = document.getElementById('countSales');
   const countExpenses = document.getElementById('countExpenses');
   const badgeProfit = document.getElementById('badgeProfit');
+  const healthScoreValue = document.getElementById('healthScoreValue');
+  const healthScoreLabel = document.getElementById('healthScoreLabel');
+  const healthScoreNote = document.getElementById('healthScoreNote');
 
   const expenseChartList = document.getElementById('expenseChartList');
   const profitTrendChart = document.getElementById('profitTrendChart');
   const topExpDayBtn = document.getElementById('topExpDayBtn');
   const topExpWeekBtn = document.getElementById('topExpWeekBtn');
   const topExpensesList = document.getElementById('topExpensesList');
+  const insightsList = document.getElementById('insightsList');
+  const smartAlertsList = document.getElementById('smartAlertsList');
+  const comparisonTableBody = document.getElementById('comparisonTableBody');
+  const comparisonEmptyState = document.getElementById('comparisonEmptyState');
 
   const txnTableBody = document.getElementById('txnTableBody');
   const txnEmptyState = document.getElementById('txnEmptyState');
@@ -78,16 +87,27 @@ import { escapeHtml } from '../components/ui.js';
     const date = filterDate.value;
     const businessId = filterBusiness.value;
 
-    const [dailySummary, topExpenses, trend] = await Promise.all([
+    const businessMap = window.Config.get().businesses || {};
+    const businessIds = Object.keys(businessMap);
+
+    const [dailySummary, topExpenses, trend, insights, health, comparison, alertResult] = await Promise.all([
       dashboardService.getDailySummary(date, businessId),
       dashboardService.getTopExpenses(date, businessId, topExpenseRange),
-      dashboardService.getProfitTrend(date, businessId, 7)
+      dashboardService.getProfitTrend(date, businessId, 7),
+      insightsService.generateInsights(date, businessId),
+      dashboardService.getBusinessHealth(date, businessId, 7),
+      dashboardService.getBusinessComparison(date, businessIds, 7),
+      alertService.generateAlerts(date, businessId)
     ]);
 
     renderKpis(dailySummary);
     renderExpenseChart(dailySummary.profitExpenseRows);
     renderProfitTrend(trend);
     renderTopExpenses(topExpenses);
+    renderInsights(insights);
+    renderSmartAlerts(alertResult);
+    renderBusinessHealth(health);
+    renderBusinessComparison(comparison);
     renderTransactionsTable(dailySummary.recentTransactions);
 
     if (window.AlertEngine && document.getElementById('notificationBadge')) {
@@ -154,6 +174,80 @@ import { escapeHtml } from '../components/ui.js';
         </div>
         <span class="top-amt">${formatCurrency(row.amount)}</span>
       </div>`;
+    }).join('');
+  }
+
+  function renderInsights(insights) {
+    const dailyItems = (insights.daily && insights.daily.messages) || [];
+    const weeklyItems = (insights.weekly && insights.weekly.messages) || [];
+    const rows = [
+      ...dailyItems.map((msg) => ({ label: 'Daily', msg })),
+      ...weeklyItems.map((msg) => ({ label: 'Weekly', msg }))
+    ];
+
+    if (!rows.length) {
+      insightsList.innerHTML = '<p class="chart-empty">No insights available yet.</p>';
+      return;
+    }
+
+    insightsList.innerHTML = rows.map((row) => {
+      return `<div class="insight-item">
+        <span class="insight-label">${escapeHtml(row.label)}</span>
+        <p class="insight-msg">${escapeHtml(row.msg)}</p>
+      </div>`;
+    }).join('');
+  }
+
+  function renderBusinessHealth(health) {
+    healthScoreValue.textContent = String(health.score);
+    healthScoreLabel.textContent = health.label;
+    healthScoreLabel.className = `health-label ${health.tone}`;
+    healthScoreNote.textContent = `Margin ${health.profitMargin.toFixed(1)}% | Expense ratio ${health.expenseRatio.toFixed(1)}% | Consistency ${health.consistency.toFixed(0)}%`;
+  }
+
+  function renderSmartAlerts(alertResult) {
+    const alerts = (alertResult && alertResult.alerts) || [];
+    if (!alerts.length) {
+      smartAlertsList.innerHTML = '<p class="chart-empty">No critical alerts right now.</p>';
+      return;
+    }
+
+    smartAlertsList.innerHTML = alerts.map((a) => {
+      return `<div class="alert-item ${escapeHtml(a.severity)}">
+        <div class="alert-head">
+          <span class="alert-title">${escapeHtml(a.title)}</span>
+          <span class="alert-severity">${escapeHtml(a.severity)}</span>
+        </div>
+        <p class="alert-message">${escapeHtml(a.message)}</p>
+      </div>`;
+    }).join('');
+  }
+
+  function renderBusinessComparison(comparison) {
+    const rows = (comparison && comparison.rows) || [];
+    if (!rows.length) {
+      comparisonTableBody.innerHTML = '';
+      comparisonEmptyState.classList.add('show');
+      return;
+    }
+
+    comparisonEmptyState.classList.remove('show');
+    comparisonTableBody.innerHTML = rows.map((row) => {
+      const bizName = window.Config.getBizName(row.businessId);
+      const isBest = row.businessId === comparison.bestBusinessId;
+      return `<tr>
+        <td>
+          <span class="compare-biz">
+            <span class="best-dot ${isBest ? 'best' : ''}"></span>
+            <span>${escapeHtml(bizName)}</span>
+            ${isBest ? '<span class="best-tag">Best</span>' : ''}
+          </span>
+        </td>
+        <td>${formatCurrency(row.profit)}</td>
+        <td>${row.expenseRatio.toFixed(1)}%</td>
+        <td>${escapeHtml(row.healthLabel)}</td>
+        <td><span class="perf-badge">${row.performance}</span></td>
+      </tr>`;
     }).join('');
   }
 
