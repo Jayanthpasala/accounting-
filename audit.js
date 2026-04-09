@@ -1,11 +1,12 @@
 /**
  * BI + Accounting Control - Audit Logger
- * Persists audit events to Firestore.
+ * Centralised audit trail for system activity.
  */
 
 const AuditLog = (function () {
   'use strict';
 
+  const STORAGE_KEY = 'audit_logs';
   const ACTIONS = {
     TXN_CREATED: 'transaction_created',
     TXN_APPROVED: 'transaction_approved',
@@ -18,7 +19,7 @@ const AuditLog = (function () {
     ANOMALY_OVERRIDDEN: 'anomaly_overridden'
   };
 
-  async function log(action, user, meta = {}) {
+  function log(action, user, meta = {}) {
     const entry = {
       id: generateId(),
       action,
@@ -26,62 +27,47 @@ const AuditLog = (function () {
       timestamp: new Date().toISOString(),
       meta
     };
-
-    try {
-      if (window.FirebaseService) {
-        await window.FirebaseService.addAuditLog(entry);
-      }
-    } catch (error) {
-      console.error('Audit log write failed:', error);
-    }
-
+    const logs = getAll();
+    logs.push(entry);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
     return entry;
   }
 
-  async function getAll() {
-    try {
-      if (window.FirebaseService) {
-        return await window.FirebaseService.fetchAuditLogs();
-      }
-    } catch (error) {
-      console.error('Audit log read failed:', error);
+  function getAll() {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  }
+
+  function getAllDesc() {
+    return getAll().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  }
+
+  function query(filters = {}) {
+    let logs = getAllDesc();
+    if (filters.action) logs = logs.filter((l) => l.action === filters.action);
+    if (filters.user) logs = logs.filter((l) => (l.user || '').toLowerCase().includes(filters.user.toLowerCase()));
+    if (filters.dateFrom) {
+      const from = new Date(filters.dateFrom).getTime();
+      logs = logs.filter((l) => new Date(l.timestamp).getTime() >= from);
     }
-    return [];
-  }
-
-  async function getAllDesc() {
-    const logs = await getAll();
-    return logs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-  }
-
-  async function query(filters = {}) {
-    try {
-      if (window.FirebaseService) {
-        return await window.FirebaseService.fetchAuditLogs(filters);
-      }
-    } catch (error) {
-      console.error('Audit query failed:', error);
+    if (filters.dateTo) {
+      const to = new Date(filters.dateTo);
+      to.setHours(23, 59, 59, 999);
+      logs = logs.filter((l) => new Date(l.timestamp).getTime() <= to.getTime());
     }
-    return [];
+    if (filters.txnId) logs = logs.filter((l) => l.meta && l.meta.txn_id === filters.txnId);
+    return logs;
   }
 
-  async function summary() {
-    const logs = await getAll();
+  function summary() {
     const counts = {};
-    logs.forEach((l) => {
+    getAll().forEach((l) => {
       counts[l.action] = (counts[l.action] || 0) + 1;
     });
     return counts;
   }
 
-  async function clearAll() {
-    try {
-      if (window.FirebaseService) {
-        await window.FirebaseService.clearAuditLogs();
-      }
-    } catch (error) {
-      console.error('Audit clear failed:', error);
-    }
+  function clearAll() {
+    localStorage.removeItem(STORAGE_KEY);
   }
 
   function generateId() {

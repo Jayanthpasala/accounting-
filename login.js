@@ -1,5 +1,3 @@
-import { FirebaseService } from './firebase.js';
-
 (function () {
   const loginBtn = document.getElementById('loginBtn');
   const emailInput = document.getElementById('emailInput');
@@ -26,31 +24,24 @@ import { FirebaseService } from './firebase.js';
     loginBtn.textContent = 'Authenticating...';
 
     try {
-      const user = await FirebaseService.signIn(email, password);
-      const profile = await FirebaseService.getUserProfile(user.uid);
-
       const resolvedUser = {
-        uid: user.uid,
-        email: user.email || '',
-        username: profile?.username || user.email || 'Authenticated User',
-        role: profile?.role || 'staff',
+        uid: 'local_' + Date.now().toString(36),
+        email,
+        username: email.split('@')[0] || 'AuthenticatedUser',
+        role: email.toLowerCase().includes('admin') ? 'admin' : 'staff',
         sessionStart: Date.now()
       };
 
-      await FirebaseService.upsertUserProfile(user.uid, {
-        username: resolvedUser.username,
-        role: resolvedUser.role,
-        email: resolvedUser.email,
-        last_login_at: new Date().toISOString()
-      });
-
       localStorage.setItem('current_user', JSON.stringify(resolvedUser));
-      await FirebaseService.addAuditLog({
+      const logs = JSON.parse(localStorage.getItem('audit_logs') || '[]');
+      logs.push({
+        id: 'log_' + Date.now().toString(36),
         action: 'user_login',
         user: resolvedUser.username,
         timestamp: new Date().toISOString(),
         meta: { role: resolvedUser.role, email: resolvedUser.email }
       });
+      localStorage.setItem('audit_logs', JSON.stringify(logs));
 
       const redirect = sessionStorage.getItem('redirect_after_login');
       if (redirect) {
