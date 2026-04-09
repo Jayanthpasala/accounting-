@@ -91,6 +91,25 @@
           <textarea id="note" name="note" rows="2" placeholder="Add a short note…"></textarea>
         </div>
 
+        <!-- Document Upload -->
+        <div class="field upload-field" id="fieldDocument">
+          <label for="documentInput">Attach Bill / Invoice / POS Report <span class="optional-tag">image or PDF</span></label>
+          <input type="file" id="documentInput" accept="image/*,application/pdf" hidden />
+          <div class="upload-dropzone" id="uploadDropzone" role="button" tabindex="0" aria-label="Upload document">
+            <div class="upload-main-text">Drag and drop file here</div>
+            <div class="upload-sub-text">or click to browse</div>
+          </div>
+          <div class="upload-actions">
+            <button type="button" class="upload-btn" id="chooseFileBtn">Choose File</button>
+            <button type="button" class="upload-btn ghost" id="removeFileBtn" disabled>Remove</button>
+          </div>
+          <div class="upload-preview" id="uploadPreview"></div>
+          <div class="extract-box" id="extractBox">
+            <div class="extract-status" id="extractStatus">Upload a document to attempt auto-fill.</div>
+          </div>
+          <span class="field-error" id="errorDocument"></span>
+        </div>
+
         <!-- Submit -->
         <button type="submit" class="submit-btn" id="submitBtn">
           <span class="btn-text">Save Transaction</span>

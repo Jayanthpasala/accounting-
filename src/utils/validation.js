@@ -68,10 +68,10 @@ export const validation = {
       };
     }
 
-    const all = await transactionService.fetchTransactions();
+    const all = await transactionService.getTransactions();
     const history = all.filter((t) =>
       t.type === type &&
-      t.business_id === businessId &&
+      (t.businessId || t.business_id) === businessId &&
       t.status !== 'rejected'
     );
 

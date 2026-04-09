@@ -326,6 +326,131 @@ textarea {
   line-height: 1.5;
 }
 
+/* Upload */
+.upload-field {
+  gap: 10px;
+}
+
+.upload-dropzone {
+  border: 1.5px dashed rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 18px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.upload-dropzone:hover,
+.upload-dropzone.dragover {
+  border-color: var(--accent);
+  background: rgba(108, 92, 231, 0.12);
+}
+
+.upload-main-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.upload-sub-text {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+.upload-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.upload-btn {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.upload-btn.ghost {
+  opacity: 0.8;
+}
+
+.upload-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.upload-preview {
+  min-height: 42px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 10px;
+}
+
+.upload-preview.empty {
+  border-style: dashed;
+}
+
+.upload-preview img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.preview-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.preview-link {
+  color: #b8c9ff;
+  font-size: 0.78rem;
+}
+
+.extract-box {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.02);
+  padding: 10px;
+}
+
+.extract-status {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+}
+
+.extract-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.extract-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+}
+
+.extract-label {
+  color: var(--text-dim);
+}
+
+.extract-value {
+  font-weight: 600;
+}
+
 /* ── Submit Button ───────────────────────────────── */
 .submit-btn {
   position: relative;

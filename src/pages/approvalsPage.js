@@ -1,4 +1,5 @@
 import { transactionService } from '../services/transactionService.js';
+import { approvalService } from '../services/approvalService.js';
 import { escapeHtml, showToast } from '../components/ui.js';
 
 (function () {
@@ -67,8 +68,8 @@ import { escapeHtml, showToast } from '../components/ui.js';
   }
 
   async function refresh() {
-    transactions = await transactionService.fetchTransactions();
-    const pending = transactions.filter((t) => t.status === 'pending');
+    transactions = await transactionService.getTransactions();
+    const pending = await approvalService.getPendingTransactions();
     const approved = transactions.filter((t) => t.status === 'approved');
     const rejected = transactions.filter((t) => t.status === 'rejected');
 
@@ -82,7 +83,7 @@ import { escapeHtml, showToast } from '../components/ui.js';
   function renderList() {
     const filtered = transactions
       .filter((t) => t.status === activeTab)
-      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      .sort((a, b) => new Date((b.createdAt || b.created_at || 0)) - new Date((a.createdAt || a.created_at || 0)));
 
     if (filtered.length === 0) {
       txnList.innerHTML = '';
@@ -94,7 +95,7 @@ import { escapeHtml, showToast } from '../components/ui.js';
     emptyState.classList.remove('show');
     txnList.innerHTML = filtered.map((t) => {
       const sign = t.type === 'sale' ? '+' : '-';
-      const bizName = window.Config.getBizName(t.business_id);
+      const bizName = window.Config.getBizName(t.businessId || t.business_id);
       const actions = activeTab === 'pending' ? `
         <div class="card-actions">
           <button class="action-btn btn-approve" data-id="${t.id}" data-action="approved">Approve</button>
@@ -147,15 +148,12 @@ import { escapeHtml, showToast } from '../components/ui.js';
     hideConfirm();
 
     try {
-      const actor = (window.CurrentUser && (window.CurrentUser.username || window.CurrentUser.email)) || 'admin';
-      await transactionService.updateTransactionStatus(id, action, actor);
-      await transactionService.addAuditLog({
-        id: 'log_' + Date.now().toString(36),
-        action: action === 'approved' ? 'transaction_approved' : 'transaction_rejected',
-        user: actor,
-        timestamp: new Date().toISOString(),
-        meta: { txn_id: id }
-      });
+      const actor = window.CurrentUser || { role: currentRole, username: currentRole };
+      if (action === 'approved') {
+        await approvalService.approveTransaction(id, actor);
+      } else {
+        await approvalService.rejectTransaction(id, actor);
+      }
       showToast(toast, toastMsg, action === 'approved' ? 'Transaction approved' : 'Transaction rejected');
       await refresh();
     } catch (error) {

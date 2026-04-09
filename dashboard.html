@@ -4,216 +4,124 @@
   <script type="module" src="auth.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard — BI Accounting</title>
-  <meta name="description" content="Daily business performance at a glance." />
+  <title>Dashboard - BI Accounting</title>
+  <meta name="description" content="Business dashboard with daily KPIs and trend insights." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="dashboard.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Ambient glows -->
-    <div class="glow glow-1"></div>
-    <div class="glow glow-2"></div>
-    <div class="glow glow-3"></div>
-
-    <header class="top-bar">
-      <div class="brand">
-        <div class="brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">BA</div>
+        <div class="brand-copy">
+          <p class="brand-title">BI Accounting</p>
+          <p class="brand-subtitle">Operations Console</p>
         </div>
-        <h1>Dashboard</h1>
       </div>
-      <div class="top-actions">
-        <a href="alerts.html" class="action-link" id="alertsBtn" title="Alerts & Notifications">
-          <div style="position:relative;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span class="notification-badge" id="notificationBadge" style="display:none; position:absolute; top:-4px; right:-4px; width:8px; height:8px; background:var(--expense); border-radius:50%; box-shadow:0 0 6px var(--expense);"></span>
-          </div>
-        </a>
-        <a href="weekly.html" class="action-link" id="weeklyBtn" title="Weekly Summary">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        </a>
-        <a href="analysis.html" class="action-link" id="analysisBtn" title="Analysis">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
-        </a>
-        <a href="audit-log.html" class="action-link" id="auditBtn" title="Audit Log">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-        </a>
-        <a href="approvals.html" class="action-link" id="approvalsBtn" title="Approvals">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-        </a>
-        <a href="settings.html" class="action-link" id="settingsBtn" title="Settings">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </a>
-        <a href="export.html" class="action-link" id="exportNavBtn" title="Export Data">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        </a>
-        <a href="cashflow.html" class="action-link" id="cashflowBtn" title="Cash Flow Reconciliation">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="8" y1="16" x2="16" y2="16"/></svg>
-        </a>
-        <a href="pos-upload.html" class="action-link" id="posBtn" title="POS Upload">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        </a>
-        <a href="index.html" class="add-btn" id="addTxnBtn" title="Add Transaction">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        </a>
-      </div>
-    </header>
 
-    <main class="dashboard-body">
+      <nav class="side-nav">
+        <a class="side-link active" href="dashboard.html">Dashboard</a>
+        <a class="side-link" href="index.html">Add Transaction</a>
+        <a class="side-link" href="approvals.html">Approvals</a>
+        <a class="side-link" href="analysis.html">Reports</a>
+        <a class="side-link" href="settings.html">Settings</a>
+      </nav>
+    </aside>
 
-      <!-- Filters -->
-      <section class="filters" id="filters">
-        <div class="filter-item">
-          <label for="filterDate">Date</label>
-          <input type="date" id="filterDate" />
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1>Dashboard</h1>
+          <p>Track sales, expenses, and profitability in one view.</p>
         </div>
-        <div class="filter-item">
-          <label for="filterBusiness">Business</label>
-          <div class="select-wrap">
-            <select id="filterBusiness">
-              <option value="all">All Businesses</option>
-            </select>
-            <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+
+        <div class="topbar-right">
+          <div class="control-group">
+            <label for="filterBusiness">Business</label>
+            <select id="filterBusiness"></select>
+          </div>
+
+          <div class="control-group">
+            <label for="filterDate">Date</label>
+            <input type="date" id="filterDate" />
+          </div>
+
+          <div class="profile-chip">
+            <span class="profile-dot"></span>
+            <span id="userProfileName">User</span>
           </div>
         </div>
+      </header>
+
+      <section class="kpi-grid">
+        <article class="metric-card">
+          <p class="metric-label">Total Sales</p>
+          <p class="metric-value" id="valSales">Rs 0</p>
+          <p class="metric-meta" id="countSales">0 transactions</p>
+        </article>
+        <article class="metric-card">
+          <p class="metric-label">Total Expenses</p>
+          <p class="metric-value" id="valExpenses">Rs 0</p>
+          <p class="metric-meta" id="countExpenses">0 transactions</p>
+        </article>
+        <article class="metric-card">
+          <p class="metric-label">Profit</p>
+          <p class="metric-value" id="valProfit">Rs 0</p>
+          <p class="status-badge neutral" id="badgeProfit">Break-even</p>
+        </article>
       </section>
 
-      <!-- KPI Cards -->
-      <section class="kpi-row" id="kpiRow">
-        <div class="kpi-card kpi-sales" id="cardSales">
-          <div class="kpi-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      <section class="content-grid">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Expense by Category</h2>
           </div>
-          <span class="kpi-label">Total Sales</span>
-          <span class="kpi-value" id="valSales">₹0</span>
-          <span class="kpi-count" id="countSales">0 transactions</span>
-        </div>
+          <div class="expense-chart-list" id="expenseChartList"></div>
+        </article>
 
-        <div class="kpi-card kpi-expenses" id="cardExpenses">
-          <div class="kpi-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Profit Trend (7 Days)</h2>
           </div>
-          <span class="kpi-label">Total Expenses</span>
-          <span class="kpi-value" id="valExpenses">₹0</span>
-          <span class="kpi-count" id="countExpenses">0 transactions</span>
-        </div>
-
-        <div class="kpi-card kpi-profit" id="cardProfit">
-          <div class="kpi-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-          </div>
-          <span class="kpi-label">Net Profit</span>
-          <span class="kpi-value" id="valProfit">₹0</span>
-          <span class="kpi-badge" id="badgeProfit">—</span>
-        </div>
+          <div class="trend-chart" id="profitTrendChart"></div>
+        </article>
       </section>
 
-      <!-- Business Score -->
-      <section class="business-score-section" id="businessScoreSection">
-        <div class="section-head">
-          <h2>Business Score</h2>
-        </div>
-        <div class="business-score-card">
-          <div class="business-score-main">
-            <span class="business-score-value" id="bizScoreValue">0</span>
-            <span class="business-score-max">/ 100</span>
-          </div>
-          <span class="business-score-label" id="bizScoreLabel">Poor</span>
-          <p class="business-score-note" id="bizScoreNote">Based on profit margin and expense ratio for current selection.</p>
-        </div>
-      </section>
-
-      <!-- Chart: Sales vs Expenses breakdown -->
-      <section class="chart-section" id="chartSection">
-        <div class="section-head">
-          <h2>Sales vs Expenses</h2>
-        </div>
-        <div class="bar-chart-wrap">
-          <div class="bar-visual">
-            <div class="bar bar-sales" id="barSales"><span class="bar-label">Sales</span></div>
-            <div class="bar bar-expenses" id="barExpenses"><span class="bar-label">Expenses</span></div>
-          </div>
-          <div class="bar-legend">
-            <span class="legend-dot dot-sales"></span><span>Sales</span>
-            <span class="legend-dot dot-expenses"></span><span>Expenses</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- Daily Profit Breakdown -->
-      <section class="profit-breakdown-section" id="profitBreakdownSection">
-        <div class="section-head">
-          <h2>Daily Profit Breakdown</h2>
-        </div>
-
-        <div class="profit-summary-grid">
-          <div class="profit-summary-card">
-            <span class="profit-summary-label">Total Sales</span>
-            <span class="profit-summary-value sale" id="pbSales">₹0</span>
-          </div>
-          <div class="profit-summary-card">
-            <span class="profit-summary-label">Total Expenses</span>
-            <span class="profit-summary-value expense" id="pbExpenses">₹0</span>
-          </div>
-          <div class="profit-summary-card">
-            <span class="profit-summary-label">Profit</span>
-            <span class="profit-summary-value profit" id="pbProfit">₹0</span>
-          </div>
-        </div>
-
-        <div class="profit-expense-wrap">
-          <div class="profit-expense-head">
-            <h3>Expense by Category</h3>
-            <span class="profit-expense-count" id="pbExpenseCount">0 categories</span>
-          </div>
-          <div class="profit-expense-list" id="profitExpenseList"></div>
-        </div>
-      </section>
-
-      <!-- Top Expenses -->
-      <section class="top-expenses-section" id="topExpensesSection">
-        <div class="section-head">
+      <section class="panel">
+        <div class="panel-head">
           <h2>Top Expenses</h2>
-          <div class="top-expense-toggle" id="topExpenseToggle">
-            <button class="pill active" id="topExpDayBtn" data-range="day">Day</button>
-            <button class="pill" id="topExpWeekBtn" data-range="week">Week</button>
+          <div class="segmented-control">
+            <button class="btn-segment active" id="topExpDayBtn" type="button">Day</button>
+            <button class="btn-segment" id="topExpWeekBtn" type="button">Week</button>
           </div>
         </div>
         <div class="top-expenses-list" id="topExpensesList"></div>
       </section>
 
-      <!-- Category breakdown -->
-      <section class="breakdown-section" id="breakdownSection">
-        <div class="section-head">
-          <h2>Category Breakdown</h2>
-          <div class="pill-toggle" id="breakdownToggle">
-            <button class="pill active" data-type="sale" id="pillSale">Sales</button>
-            <button class="pill" data-type="expense" id="pillExpense">Expenses</button>
-          </div>
-        </div>
-        <div class="breakdown-list" id="breakdownList">
-          <!-- populated by JS -->
-        </div>
-      </section>
-
-      <!-- Recent transactions -->
-      <section class="recent-section" id="recentSection">
-        <div class="section-head">
+      <section class="panel">
+        <div class="panel-head">
           <h2>Recent Transactions</h2>
         </div>
-        <div class="txn-list" id="txnList">
-          <!-- populated by JS -->
-        </div>
-        <div class="empty-state" id="emptyState">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-          <p>No transactions for this date.</p>
-          <a href="index.html" class="empty-cta">+ Add your first transaction</a>
+        <div class="table-wrap">
+          <table class="txn-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Business</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="txnTableBody"></tbody>
+          </table>
+          <div class="table-empty" id="txnEmptyState">No transactions for this selection.</div>
         </div>
       </section>
-
     </main>
   </div>
 
