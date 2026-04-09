@@ -31,33 +31,18 @@
     </div>
     
     <div class="field">
-      <label for="roleSelect">Select Local Role (Simulation)</label>
-      <select id="roleSelect">
-        <option value="admin">Administrator (Full Access)</option>
-        <option value="staff">Store Staff (Restricted)</option>
-      </select>
+      <label for="emailInput">Email</label>
+      <input type="email" id="emailInput" placeholder="you@business.com" />
     </div>
-    <div class="field" style="display:none;" id="passWrap">
+    <div class="field" id="passWrap">
       <label for="passInput">Password</label>
-      <input type="password" id="passInput" value="password" readonly title="Simulated password" />
+      <input type="password" id="passInput" placeholder="Enter your password" />
     </div>
+    <p id="loginError" style="display:none; color:#f87171; font-size:0.85rem; margin-bottom:12px;"></p>
 
     <button id="loginBtn" class="login-btn">Authenticate Session</button>
   </div>
 
-  <script>
-    document.getElementById('loginBtn').addEventListener('click', () => {
-      const role = document.getElementById('roleSelect').value;
-      const user = { username: role === 'admin' ? 'SuperAdmin' : 'Cashier_01', role: role, sessionStart: Date.now() };
-      localStorage.setItem('current_user', JSON.stringify(user));
-      
-      // Log event
-      const logs = JSON.parse(localStorage.getItem('audit_logs') || '[]');
-      logs.push({ id: 'log_'+Date.now(), timestamp: Date.now(), action: 'system_login', user: user.username, meta: { role: role } });
-      localStorage.setItem('audit_logs', JSON.stringify(logs));
-
-      window.location.href = 'dashboard.html';
-    });
-  </script>
+  <script type="module" src="login.js"></script>
 </body>
 </html>
