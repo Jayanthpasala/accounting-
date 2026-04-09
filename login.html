@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — BI Accounting</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #0b0f1a; --surface: #131a2b; --surface-border: #1e293b; --text-bright: #f8fafc; --text-main: #94a3b8; --accent: #3b82f6; --accent-glow: rgba(59, 130, 246, 0.5); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-main); height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .glow { position: absolute; width: 300px; height: 300px; background: var(--accent-glow); filter: blur(140px); border-radius: 50%; z-index: 0; pointer-events: none; }
+    .login-card { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 20px; padding: 40px; width: 100%; max-width: 400px; position: relative; z-index: 10; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    .brand { margin-bottom: 30px; }
+    .brand h1 { color: var(--text-bright); font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px;}
+    .brand p { font-size: 0.9rem; }
+    .field { display: flex; flex-direction: column; text-align: left; margin-bottom: 20px; gap: 8px; }
+    .field label { font-size: 0.85rem; font-weight: 600; color: var(--text-bright); }
+    .field select, .field input { background: rgba(0, 0, 0, 0.2); border: 1px solid var(--surface-border); border-radius: 12px; padding: 14px; color: var(--text-bright); font-family: inherit; font-size: 1rem; outline: none; width: 100%; transition: border-color 0.2s; }
+    .field select:focus, .field input:focus { border-color: var(--accent); }
+    .login-btn { width: 100%; background: var(--text-bright); color: var(--bg); border: none; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: transform 0.2s; margin-top: 10px; }
+    .login-btn:hover { background: #fff; transform: translateY(-1px); }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="login-card">
+    <div class="brand">
+      <h1>Secure Gateway</h1>
+      <p>Sign in to access your business data.</p>
+    </div>
+    
+    <div class="field">
+      <label for="roleSelect">Select Local Role (Simulation)</label>
+      <select id="roleSelect">
+        <option value="admin">Administrator (Full Access)</option>
+        <option value="staff">Store Staff (Restricted)</option>
+      </select>
+    </div>
+    <div class="field" style="display:none;" id="passWrap">
+      <label for="passInput">Password</label>
+      <input type="password" id="passInput" value="password" readonly title="Simulated password" />
+    </div>
+
+    <button id="loginBtn" class="login-btn">Authenticate Session</button>
+  </div>
+
+  <script>
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const role = document.getElementById('roleSelect').value;
+      const user = { username: role === 'admin' ? 'SuperAdmin' : 'Cashier_01', role: role, sessionStart: Date.now() };
+      localStorage.setItem('current_user', JSON.stringify(user));
+      
+      // Log event
+      const logs = JSON.parse(localStorage.getItem('audit_logs') || '[]');
+      logs.push({ id: 'log_'+Date.now(), timestamp: Date.now(), action: 'system_login', user: user.username, meta: { role: role } });
+      localStorage.setItem('audit_logs', JSON.stringify(logs));
+
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+</body>
+</html>

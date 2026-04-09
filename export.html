@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="auth.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Export Data — BI Accounting</title>
+  <meta name="description" content="Export clean transaction data for accounting use." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="export.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
+    <header class="top-bar">
+      <div class="brand">
+        <a href="dashboard.html" class="back-btn" aria-label="Back to Dashboard">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </a>
+        <h1>Export Reports</h1>
+      </div>
+    </header>
+
+    <main class="export-body">
+      
+      <section class="section-head">
+        <h2>Generate Accounting Export</h2>
+        <p>Filter the exact data you need and download a clean CSV file, instantly ready for your accountant or Excel.</p>
+      </section>
+
+      <!-- Configuration Card -->
+      <section class="config-card">
+        
+        <div class="form-row">
+          <div class="field">
+            <label for="dateFrom">Date From</label>
+            <input type="date" id="dateFrom" />
+          </div>
+          <div class="field">
+            <label for="dateTo">Date To</label>
+            <input type="date" id="dateTo" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="filterBusiness">Business Location</label>
+          <div class="select-wrap">
+            <select id="filterBusiness">
+              <option value="all">All Businesses</option>
+            </select>
+            <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+        
+        <!-- Only approved or all transactions -->
+        <div class="field">
+          <label for="filterStatus">Transaction Status</label>
+          <div class="select-wrap">
+            <select id="filterStatus">
+              <option value="approved">Approved Only (Recommended)</option>
+              <option value="all">Everything (Including Pending)</option>
+            </select>
+            <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Live Preview Statistics -->
+      <section class="preview-card">
+        <h3 class="preview-title">Export Includes:</h3>
+        
+        <div class="stat-grid">
+          <div class="stat-item">
+            <span class="stat-lbl">Transactions</span>
+            <span class="stat-val" id="prevCount">0</span>
+          </div>
+          <div class="stat-item stat-sale">
+            <span class="stat-lbl">Total Sales</span>
+            <span class="stat-val" id="prevSales">₹0</span>
+          </div>
+          <div class="stat-item stat-exp">
+            <span class="stat-lbl">Total Expenses</span>
+            <span class="stat-val" id="prevExp">₹0</span>
+          </div>
+          <div class="stat-item stat-profit">
+            <span class="stat-lbl">Est. Profit</span>
+            <span class="stat-val" id="prevProfit">₹0</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button class="export-btn" id="exportBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="btn-text">Download CSV Report</span>
+          <div class="btn-loader"></div>
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="export.js"></script>
+</body>
+</html>

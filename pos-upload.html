@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="auth.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Upload — BI Accounting</title>
+  <meta name="description" content="Upload daily POS sales report." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="pos-upload.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
+    <header class="top-bar">
+      <div class="brand">
+        <a href="dashboard.html" class="back-btn" aria-label="Back to Dashboard">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </a>
+        <h1>POS Upload</h1>
+      </div>
+    </header>
+
+    <main class="pos-body">
+      
+      <!-- Step 1: Upload Zone -->
+      <section class="step-section active" id="stepUpload">
+        <div class="section-head">
+          <h2>1. Upload Daily Report</h2>
+          <p>We support image (PNG/JPG) or PDF from Petpoja, POSist, etc.</p>
+        </div>
+        
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h3>Drag & Drop file here</h3>
+          <span class="upload-or">or</span>
+          <label class="upload-btn">
+            Browse Files
+            <input type="file" id="fileInput" accept="image/*,.pdf" hidden />
+          </label>
+        </div>
+      </section>
+
+      <!-- Step 2: Processing State -->
+      <section class="step-section processing" id="stepProcessing">
+        <div class="spinner-ring">
+          <div class="spinner-core"></div>
+        </div>
+        <h3>Extracting Data...</h3>
+        <p>Our magical OCR is looking for total sales and payment breakdowns.</p>
+      </section>
+
+      <!-- Step 3: Review & Confirm -->
+      <section class="step-section" id="stepReview">
+        <div class="section-head">
+          <h2>2. Review & Confirm</h2>
+          <p>Please verify the extracted amounts. Edit manually if needed.</p>
+        </div>
+
+        <div class="preview-area" id="previewArea">
+          <!-- Image preview goes here via JS -->
+        </div>
+
+        <form class="review-form" id="reviewForm">
+          
+          <div class="form-row">
+            <div class="field">
+              <label for="date">Date</label>
+              <input type="date" id="date" required />
+            </div>
+            <div class="field">
+              <label for="business">Business</label>
+              <div class="select-wrap">
+                <select id="business" required>
+                  <option value="" disabled selected>Select location</option>
+                </select>
+                <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="extraction-card">
+            <div class="field total-field">
+              <label for="totalSales">Total Sales Extracted</label>
+              <div class="currency-wrap">
+                <span class="currency-symbol">₹</span>
+                <input type="number" id="totalSales" step="0.01" required placeholder="0.00" />
+              </div>
+            </div>
+
+            <div class="breakdown-grid">
+              <div class="field">
+                <label for="valCash">Cash</label>
+                <input type="number" id="valCash" step="0.01" placeholder="0" />
+              </div>
+              <div class="field">
+                <label for="valUpi">UPI</label>
+                <input type="number" id="valUpi" step="0.01" placeholder="0" />
+              </div>
+              <div class="field">
+                <label for="valCard">Card</label>
+                <input type="number" id="valCard" step="0.01" placeholder="0" />
+              </div>
+            </div>
+            
+            <div class="breakdown-warning" id="breakdownWarning">
+              <span id="breakdownWarningText">Payment mismatch detected.</span>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <span class="btn-text">Save as Transaction</span>
+            <div class="btn-loader"></div>
+          </button>
+          
+          <button type="button" class="text-btn" id="cancelBtn">Cancel & Upload Another</button>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+      <svg class="toast-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span id="toastMsg">Saved!</span>
+    </div>
+
+  </div>
+
+  <script src="config.js"></script>
+  <script src="audit.js"></script>
+  <script src="validation.js"></script>
+  <script src="pos-upload.js"></script>
+</body>
+</html>

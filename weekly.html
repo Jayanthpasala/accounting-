@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="auth.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Summary — BI Accounting</title>
+  <meta name="description" content="Understand weekly performance quickly." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="weekly.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
+    <header class="top-bar">
+      <div class="brand">
+        <a href="dashboard.html" class="back-btn" aria-label="Back to Dashboard">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </a>
+        <h1>Weekly Summary</h1>
+      </div>
+    </header>
+
+    <main class="weekly-body">
+      
+      <section class="section-head">
+        <h2>Rolling 7-Day Performance</h2>
+        <p id="dateRangeText">Loading dates...</p>
+      </section>
+
+      <!-- Filter -->
+      <section class="config-card">
+        <div class="field">
+          <label for="filterBusiness">Business Location</label>
+          <div class="select-wrap">
+            <select id="filterBusiness">
+              <option value="all">All Businesses</option>
+              <!-- Injected via config.js -->
+            </select>
+            <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- KPI Grid -->
+      <section class="kpi-grid">
+        <div class="kpi-card sale">
+          <span class="kpi-title">7-Day Sales</span>
+          <span class="kpi-val" id="valSales">₹0</span>
+        </div>
+        <div class="kpi-card exp">
+          <span class="kpi-title">7-Day Expenses</span>
+          <span class="kpi-val" id="valExp">₹0</span>
+        </div>
+      </section>
+
+      <!-- Profit Trend -->
+      <section class="trend-card">
+        <div class="trend-header">
+          <h3 class="trend-title">Net Profit Trend</h3>
+          <span class="trend-badge" id="trendBadge">N/A</span>
+        </div>
+        <div class="trend-val" id="valProfit">₹0</div>
+        <div class="trend-desc" id="trendDesc">Compared to previous 7 days (₹0)</div>
+      </section>
+
+      <!-- Top Expense -->
+      <section class="top-expense-card">
+        <div class="expense-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="expense-info">
+          <div class="expense-title">Highest Bleeding Category</div>
+          <div class="expense-name" id="topExpenseName">No data</div>
+        </div>
+        <div class="expense-amount" id="topExpenseVal">₹0</div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="weekly.js"></script>
+</body>
+</html>

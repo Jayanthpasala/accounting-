@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="auth.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — BI Accounting</title>
+  <meta name="description" content="Configure application logic and categories." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
+    <header class="top-bar">
+      <div class="brand">
+        <a href="dashboard.html" class="back-btn" aria-label="Back to Dashboard">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </a>
+        <h1>Settings</h1>
+      </div>
+      <button class="save-top-btn" id="saveTopBtn">Save</button>
+    </header>
+
+    <main class="settings-body">
+      
+      <!-- Thresholds Configuration -->
+      <section class="settings-section">
+        <div class="section-head">
+          <h2>Validation Thresholds</h2>
+          <p>Triggers for the anomaly detection warning modal.</p>
+        </div>
+        
+        <div class="settings-card">
+          <div class="form-row">
+            <div class="field">
+              <label for="setAbsolute">Absolute Ceiling (₹)</label>
+              <input type="number" id="setAbsolute" step="1000" placeholder="e.g. 50000" />
+            </div>
+            <div class="field">
+              <label for="setMultiplier">Multiplier Ceiling (x)</label>
+              <input type="number" id="setMultiplier" step="0.5" placeholder="e.g. 5" />
+            </div>
+          </div>
+          <div class="help-text">
+            * Transactions exceeding the Absolute Ceiling, or jumping far above the rolling average by the Multiplier, will be flagged.
+          </div>
+        </div>
+      </section>
+
+      <!-- Business Locations Configuration -->
+      <section class="settings-section">
+        <div class="section-head">
+          <h2>Business Locations</h2>
+          <p>Manage stores, properties, or cost-centers.</p>
+        </div>
+        
+        <div class="settings-card flush">
+          <ul class="list-group" id="listBiz">
+            <!-- Populated by JS -->
+          </ul>
+          <div class="add-row">
+            <input type="text" id="addBizInput" placeholder="New business name..." />
+            <button class="add-btn" id="addBizBtn">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories Configuration -->
+      <section class="settings-section">
+        <div class="section-head">
+          <h2>Categories</h2>
+          <p>Customize the tags for transactions.</p>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab active" data-type="sale" id="tabSale">Sales</button>
+          <button class="tab" data-type="expense" id="tabExpense">Expenses</button>
+        </div>
+        
+        <div class="settings-card flush tab-content">
+          <!-- Sales List -->
+          <ul class="list-group" id="listCatSale">
+            <!-- Populated by JS -->
+          </ul>
+          <!-- Expenses List -->
+          <ul class="list-group" id="listCatExpense" style="display:none;">
+            <!-- Populated by JS -->
+          </ul>
+
+          <div class="add-row">
+            <input type="text" id="addCatInput" placeholder="New category name..." />
+            <button class="add-btn" id="addCatBtn">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+      <svg class="toast-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span id="toastMsg">Settings Saved</span>
+    </div>
+
+  </div>
+
+  <script src="config.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

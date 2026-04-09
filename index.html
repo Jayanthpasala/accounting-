@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="auth.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Transaction — BI Accounting</title>
+  <meta name="description" content="Quickly log sales and expenses for your businesses." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Ambient glow blobs -->
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
+    <header class="top-bar">
+      <button class="back-btn" id="backBtn" aria-label="Go back">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <h1>Add Transaction</h1>
+      <a href="dashboard.html" class="nav-link" title="Dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </a>
+    </header>
+
+    <main class="form-wrapper">
+      <form id="txnForm" novalidate autocomplete="off">
+
+        <!-- Sale / Expense toggle -->
+        <div class="toggle-group" id="typeToggle">
+          <button type="button" class="toggle-btn active" data-value="sale" id="toggleSale">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            Sale
+          </button>
+          <button type="button" class="toggle-btn" data-value="expense" id="toggleExpense">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+            Expense
+          </button>
+          <div class="toggle-slider"></div>
+        </div>
+        <input type="hidden" name="type" id="txnType" value="sale" />
+
+        <!-- Amount -->
+        <div class="field" id="fieldAmount">
+          <label for="amount">Amount</label>
+          <div class="input-icon-wrap currency-wrap">
+            <span class="currency-symbol">₹</span>
+            <input type="number" id="amount" name="amount" min="0.01" step="0.01" placeholder="0.00" inputmode="decimal" required />
+          </div>
+          <span class="field-error" id="errorAmount"></span>
+        </div>
+
+        <!-- Category -->
+        <div class="field" id="fieldCategory">
+          <label for="category">Category</label>
+          <div class="select-wrap">
+            <select id="category" name="category" required>
+              <option value="" disabled selected>Select category</option>
+            </select>
+            <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <span class="field-error" id="errorCategory"></span>
+        </div>
+
+        <!-- Business -->
+        <div class="field" id="fieldBusiness">
+          <label for="business">Business</label>
+          <div class="select-wrap">
+            <select id="business" name="business" required>
+              <option value="" disabled selected>Select business</option>
+            </select>
+            <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <span class="field-error" id="errorBusiness"></span>
+        </div>
+
+        <!-- Date -->
+        <div class="field" id="fieldDate">
+          <label for="date">Date</label>
+          <input type="date" id="date" name="date" required />
+          <span class="field-error" id="errorDate"></span>
+        </div>
+
+        <!-- Note -->
+        <div class="field">
+          <label for="note">Note <span class="optional-tag">optional</span></label>
+          <textarea id="note" name="note" rows="2" placeholder="Add a short note…"></textarea>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span class="btn-text">Save Transaction</span>
+          <span class="btn-loader" id="btnLoader"></span>
+        </button>
+      </form>
+    </main>
+
+    <!-- Anomaly Warning Modal -->
+    <div class="warning-overlay" id="warningOverlay">
+      <div class="warning-card">
+        <div class="warning-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h3>Unusual Amount Detected</h3>
+        <p id="warningMsg">This amount seems unusually high.</p>
+        <div class="warning-details" id="warningDetails"></div>
+        <div class="warning-actions">
+          <button class="warning-btn warning-cancel" id="warningCancel">Go Back & Edit</button>
+          <button class="warning-btn warning-proceed" id="warningProceed">Save Anyway</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+      <svg class="toast-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span id="toastMsg">Transaction saved!</span>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="audit.js"></script>
+  <script src="validation.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

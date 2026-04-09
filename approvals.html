@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="auth.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Approvals — BI Accounting</title>
+  <meta name="description" content="Review and approve or reject pending transactions." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="approvals.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Ambient glows -->
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
+    <header class="top-bar">
+      <div class="brand">
+        <a href="dashboard.html" class="back-btn" aria-label="Back to Dashboard">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </a>
+        <h1>Approvals</h1>
+      </div>
+      <!-- Role switcher (demo) -->
+      <div class="role-switcher" id="roleSwitcher">
+        <button class="role-btn active" data-role="admin" id="roleAdmin">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Admin
+        </button>
+        <button class="role-btn" data-role="staff" id="roleStaff">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Staff
+        </button>
+      </div>
+    </header>
+
+    <!-- Staff lockout overlay -->
+    <div class="access-denied" id="accessDenied">
+      <div class="denied-card">
+        <div class="denied-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2>Admin Access Required</h2>
+        <p>Only admins can approve or reject transactions. Contact your administrator for access.</p>
+        <a href="index.html" class="denied-cta">+ Add a Transaction Instead</a>
+      </div>
+    </div>
+
+    <main class="approvals-body" id="approvalsBody">
+
+      <!-- Stats bar -->
+      <section class="stats-bar" id="statsBar">
+        <div class="stat">
+          <span class="stat-num" id="statPending">0</span>
+          <span class="stat-label">Pending</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-num stat-approved" id="statApproved">0</span>
+          <span class="stat-label">Approved</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat">
+          <span class="stat-num stat-rejected" id="statRejected">0</span>
+          <span class="stat-label">Rejected</span>
+        </div>
+      </section>
+
+      <!-- Filter tabs -->
+      <section class="tab-bar" id="tabBar">
+        <button class="tab active" data-status="pending" id="tabPending">
+          Pending
+          <span class="tab-badge" id="badgePending">0</span>
+        </button>
+        <button class="tab" data-status="approved" id="tabApproved">Approved</button>
+        <button class="tab" data-status="rejected" id="tabRejected">Rejected</button>
+      </section>
+
+      <!-- Transaction list -->
+      <section class="txn-list" id="txnList">
+        <!-- populated by JS -->
+      </section>
+
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <p id="emptyMsg">No pending transactions.</p>
+      </div>
+    </main>
+
+    <!-- Confirm dialog -->
+    <div class="modal-overlay" id="confirmOverlay">
+      <div class="modal-card" id="confirmCard">
+        <div class="modal-icon" id="modalIcon"></div>
+        <h3 id="modalTitle">Confirm Action</h3>
+        <p id="modalDesc">Are you sure?</p>
+        <div class="modal-details" id="modalDetails"></div>
+        <div class="modal-actions">
+          <button class="modal-btn modal-cancel" id="modalCancel">Cancel</button>
+          <button class="modal-btn modal-confirm" id="modalConfirm">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+      <svg class="toast-icon" id="toastIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span id="toastMsg">Done!</span>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="audit.js"></script>
+  <script src="approvals.js"></script>
+</body>
+</html>

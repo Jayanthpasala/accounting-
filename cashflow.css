@@ -1,0 +1,264 @@
+/* BI + Accounting Control — Cash Flow Ledger Styles */
+
+:root {
+  --bg: #0b0f1a;
+  --surface: #131a2b;
+  --surface-border: #1e293b;
+  
+  --text-main: #94a3b8;
+  --text-bright: #f8fafc;
+  --text-dim: #64748b;
+  
+  --accent: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.5);
+  
+  --sale: #10b981;
+  --expense: #ef4444;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg);
+  color: var(--text-main);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+.app-shell {
+  max-width: 600px;
+  margin: 0 auto;
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Base structural elements inherited from standard layout */
+.glow {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  background: var(--accent-glow);
+  filter: blur(140px);
+  border-radius: 50%;
+  z-index: 0;
+  pointer-events: none;
+}
+.glow-1 { top: -100px; left: -100px; opacity: 0.6; }
+.glow-2 { bottom: 20%; right: -150px; background: rgba(16, 185, 129, 0.2); opacity: 0.4; }
+
+.top-bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand h1 { color: var(--text-bright); font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+.back-btn {
+  color: var(--text-main);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+.back-btn:hover { color: var(--text-bright); border-color: var(--text-dim); }
+
+.cashflow-body {
+  position: relative;
+  z-index: 10;
+  padding: 0 24px 40px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.section-head h2 { color: var(--text-bright); font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+.section-head p { font-size: 0.95rem; line-height: 1.5; color: var(--text-main); }
+
+/* Config Card */
+.config-card {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+
+.form-row { display: flex; gap: 16px; }
+.form-row .field { flex: 1; }
+.field { display: flex; flex-direction: column; gap: 8px; }
+.field label { font-size: 0.85rem; font-weight: 600; color: var(--text-bright); }
+.field input, .field select {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: var(--text-bright);
+  font-family: inherit;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.2s ease;
+  width: 100%;
+}
+.field input:focus, .field select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.select-wrap { position: relative; }
+.select-wrap select { appearance: none; padding-right: 48px; }
+.select-chevron {
+  position: absolute; right: 16px; top: 50%;
+  transform: translateY(-50%); pointer-events: none;
+  color: var(--text-dim);
+}
+
+/* Ledger UI */
+.ledger-card {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.ledger-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.ledger-title {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text-main);
+  margin-bottom: 2px;
+}
+
+.ledger-desc {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.ledger-val {
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ledger-val.positive { color: var(--sale); }
+.ledger-val.negative { color: var(--expense); }
+.ledger-val.neutral { color: var(--text-bright); }
+
+.input-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.currency-prefix {
+  position: absolute;
+  left: 12px;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.input-wrap input {
+  width: 140px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  padding: 10px 10px 10px 28px;
+  color: var(--text-bright);
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  outline: none;
+  text-align: right;
+  transition: all 0.2s ease;
+}
+.input-wrap input:focus {
+  border-color: var(--accent);
+}
+
+.ledger-divider {
+  height: 1px;
+  background: var(--surface-border);
+  margin: 4px 0;
+}
+.ledger-divider.thick {
+  height: 2px;
+  border-top: 1px dashed var(--surface-border);
+  background: transparent;
+  margin: 8px 0;
+}
+
+.total-row .ledger-title {
+  color: var(--text-bright);
+  font-size: 1.1rem;
+}
+.total-row .ledger-val {
+  font-size: 1.5rem;
+}
+
+/* Save Button */
+.actions { margin-top: 8px; }
+.save-btn {
+  width: 100%;
+  background: var(--text-bright);
+  color: var(--bg);
+  border: none;
+  padding: 16px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex; justify-content: center; align-items: center; gap: 8px;
+  transition: all 0.2s;
+}
+.save-btn:hover { background: #fff; transform: translateY(-1px); }
+.save-btn:active { transform: translateY(1px); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--sale);
+  color: #fff;
+  padding: 14px 24px;
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  z-index: 100;
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+@media (max-width: 480px) {
+  .form-row { flex-direction: column; }
+  .cashflow-body { padding: 0 16px 30px; }
+  .total-row .ledger-title { font-size: 1rem; }
+  .total-row .ledger-val { font-size: 1.35rem; }
+  .input-wrap input { width: 120px; }
+}

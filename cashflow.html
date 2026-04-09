@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="auth.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cash Flow — BI Accounting</title>
+  <meta name="description" content="Track actual cash movement and liquidity." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="cashflow.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+
+    <header class="top-bar">
+      <div class="brand">
+        <a href="dashboard.html" class="back-btn" aria-label="Back to Dashboard">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </a>
+        <h1>Cash Flow</h1>
+      </div>
+    </header>
+
+    <main class="cashflow-body">
+      
+      <section class="section-head">
+        <h2>Daily Reconciliation</h2>
+        <p>Verify your physical till balances against expected transaction constraints.</p>
+      </section>
+
+      <!-- Configuration Card -->
+      <section class="config-card">
+        
+        <div class="form-row">
+          <div class="field">
+            <label for="filterDate">Reconciliation Date</label>
+            <input type="date" id="filterDate" />
+          </div>
+          <div class="field">
+            <label for="filterBusiness">Business Location</label>
+            <div class="select-wrap">
+              <select id="filterBusiness">
+                <!-- Injected via config.js -->
+              </select>
+              <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Ledger Report -->
+      <section class="ledger-card">
+        
+        <div class="ledger-row manual-entry">
+          <div class="ledger-label">
+            <div class="ledger-title" style="color: var(--text-bright);">Morning Opening Balance</div>
+            <div class="ledger-desc">Manually count and enter physical starting cash here.</div>
+          </div>
+          <div class="ledger-val">
+            <div class="input-wrap">
+              <span class="currency-prefix">₹</span>
+              <input type="number" id="inputOpening" value="0" min="0" step="1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="ledger-divider"></div>
+
+        <div class="ledger-row calc-row">
+          <div class="ledger-label">
+            <div class="ledger-title">Total Cash In (Sales)</div>
+            <div class="ledger-desc" id="countSales">0 Transactions</div>
+          </div>
+          <div class="ledger-val positive" id="valSales">+₹0</div>
+        </div>
+
+        <div class="ledger-row calc-row">
+          <div class="ledger-label">
+            <div class="ledger-title">Total Cash Out (Expenses)</div>
+            <div class="ledger-desc" id="countExp">0 Transactions</div>
+          </div>
+          <div class="ledger-val negative" id="valExp">-₹0</div>
+        </div>
+
+        <div class="ledger-divider thick"></div>
+
+        <div class="ledger-row total-row">
+          <div class="ledger-label">
+            <div class="ledger-title">Expected Closing Balance</div>
+            <div class="ledger-desc">What should be in the till at the end of the day.</div>
+          </div>
+          <div class="ledger-val neutral" id="valClosing">₹0</div>
+        </div>
+
+      </section>
+
+      <div class="actions">
+        <button class="save-btn" id="saveBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span class="btn-text">Save Daily Balance</span>
+        </button>
+      </div>
+
+    </main>
+
+    <div class="toast" id="toast">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span id="toastMsg">Balance Saved!</span>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="audit.js"></script>
+  <script src="cashflow.js"></script>
+</body>
+</html>
