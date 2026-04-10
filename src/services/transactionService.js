@@ -1,21 +1,12 @@
 import { firebaseService } from './firebaseService.js';
 
-const TXN_KEY = 'transactions';
-const AUDIT_KEY = 'audit_logs';
 const VALID_TYPES = new Set(['sale', 'expense']);
 const VALID_STATUSES = new Set(['pending', 'approved', 'rejected']);
 
-function readJson(key, fallback) {
-  try {
-    return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
-  } catch (_) {
-    return fallback;
-  }
-}
-
-function writeJson(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
-}
+const memoryStore = {
+  transactions: [],
+  auditLogs: []
+};
 
 function generateId() {
   return 'txn_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -37,7 +28,9 @@ function normalizeTransaction(raw) {
     createdAt: raw.createdAt || raw.created_at || new Date().toISOString(),
     note: raw.note || null,
     documentRef: raw.documentRef || raw.document_ref || null,
-    extraction: raw.extraction || null
+    extraction: raw.extraction || null,
+    resolvedBy: raw.resolvedBy || raw.resolved_by || null,
+    resolvedAt: raw.resolvedAt || raw.resolved_at || null
   };
 
   return withLegacyAliases(normalized);
@@ -46,7 +39,6 @@ function normalizeTransaction(raw) {
 function normalizeUpdatePayload(raw) {
   if (!raw || typeof raw !== 'object') return {};
   const out = {};
-
   if (raw.type !== undefined) out.type = raw.type;
   if (raw.amount !== undefined) out.amount = Number(raw.amount);
   if (raw.category !== undefined) out.category = raw.category;
@@ -60,7 +52,6 @@ function normalizeUpdatePayload(raw) {
   if (raw.extraction !== undefined) out.extraction = raw.extraction;
   if (raw.resolvedBy !== undefined || raw.resolved_by !== undefined) out.resolvedBy = raw.resolvedBy || raw.resolved_by;
   if (raw.resolvedAt !== undefined || raw.resolved_at !== undefined) out.resolvedAt = raw.resolvedAt || raw.resolved_at;
-
   return withLegacyAliases(out);
 }
 
@@ -70,18 +61,18 @@ function withLegacyAliases(txn) {
     business_id: txn.businessId,
     created_by: txn.createdBy,
     created_at: txn.createdAt,
-    document_ref: txn.documentRef
+    document_ref: txn.documentRef,
+    resolved_by: txn.resolvedBy,
+    resolved_at: txn.resolvedAt
   };
 }
 
 function validateTransaction(input, { isUpdate = false } = {}) {
-  if (!input || typeof input !== 'object') {
-    throw new Error('Transaction payload is required.');
-  }
+  if (!input || typeof input !== 'object') throw new Error('Transaction payload is required.');
 
-  const requiredFields = ['type', 'amount', 'category', 'businessId', 'date', 'createdBy'];
+  const required = ['type', 'amount', 'category', 'businessId', 'date', 'createdBy'];
   if (!isUpdate) {
-    requiredFields.forEach((field) => {
+    required.forEach((field) => {
       const value = input[field] ?? input[toLegacy(field)];
       if (value === undefined || value === null || value === '') {
         throw new Error(`Missing required field: ${field}`);
@@ -89,20 +80,12 @@ function validateTransaction(input, { isUpdate = false } = {}) {
     });
   }
 
-  const type = input.type;
-  if (type !== undefined && !VALID_TYPES.has(type)) {
-    throw new Error('Invalid transaction type. Allowed: sale, expense.');
+  if (input.type !== undefined && !VALID_TYPES.has(input.type)) throw new Error('Invalid transaction type.');
+  if (input.amount !== undefined) {
+    const amount = Number(input.amount);
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error('Invalid amount.');
   }
-
-  const amount = Number(input.amount);
-  if (input.amount !== undefined && (!Number.isFinite(amount) || amount <= 0)) {
-    throw new Error('Invalid amount. Amount must be greater than 0.');
-  }
-
-  const status = input.status;
-  if (status !== undefined && !VALID_STATUSES.has(status)) {
-    throw new Error('Invalid status. Allowed: pending, approved, rejected.');
-  }
+  if (input.status !== undefined && !VALID_STATUSES.has(input.status)) throw new Error('Invalid status.');
 }
 
 function toLegacy(field) {
@@ -113,60 +96,41 @@ function toLegacy(field) {
 }
 
 function matchFilters(txn, filters = {}) {
-  const id = filters.id;
   const businessId = filters.businessId || filters.business_id;
-  const status = filters.status;
-  const type = filters.type;
-
-  if (id && txn.id !== id) return false;
+  if (filters.id && txn.id !== filters.id) return false;
   if (businessId && businessId !== 'all' && txn.businessId !== businessId) return false;
   if (filters.date && txn.date !== filters.date) return false;
-  if (status && txn.status !== status) return false;
-  if (type && txn.type !== type) return false;
+  if (filters.status && txn.status !== filters.status) return false;
+  if (filters.type && txn.type !== filters.type) return false;
   return true;
+}
+
+function sortCreatedDesc(txns) {
+  return [...txns].sort((a, b) => new Date(b.createdAt || b.created_at || 0) - new Date(a.createdAt || a.created_at || 0));
 }
 
 export const transactionService = {
   async getTransactions(filters = {}) {
-    const normalizedFilters = {
-      ...filters,
-      businessId: filters.businessId || filters.business_id
-    };
+    const normalizedFilters = { ...filters, businessId: filters.businessId || filters.business_id };
 
     if (firebaseService.isConfigured()) {
       const remote = await firebaseService.fetchTransactions(normalizedFilters);
-      if (Array.isArray(remote)) {
-        return remote
-          .map(normalizeTransaction)
-          .filter(Boolean)
-          .filter((txn) => matchFilters(txn, normalizedFilters))
-          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-      }
+      return sortCreatedDesc((remote || []).map(normalizeTransaction).filter(Boolean).filter((txn) => matchFilters(txn, normalizedFilters)));
     }
 
-    const txns = readJson(TXN_KEY, [])
-      .map(normalizeTransaction)
-      .filter(Boolean)
-      .filter((txn) => matchFilters(txn, normalizedFilters));
-
-    return txns.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    return sortCreatedDesc(memoryStore.transactions.map(normalizeTransaction).filter(Boolean).filter((txn) => matchFilters(txn, normalizedFilters)));
   },
 
   async addTransaction(data) {
     validateTransaction(data);
-    const txn = normalizeTransaction({
-      ...data,
-      status: data.status || 'pending',
-      createdAt: data.createdAt || new Date().toISOString()
-    });
+    const txn = normalizeTransaction({ ...data, id: data.id || generateId(), status: data.status || 'pending', createdAt: data.createdAt || new Date().toISOString() });
 
     if (firebaseService.isConfigured()) {
       await firebaseService.upsertTransaction(txn);
+    } else {
+      memoryStore.transactions.push(txn);
     }
 
-    const txns = readJson(TXN_KEY, []).map(normalizeTransaction).filter(Boolean);
-    txns.push(txn);
-    writeJson(TXN_KEY, txns.map(withLegacyAliases));
     return txn;
   },
 
@@ -178,16 +142,14 @@ export const transactionService = {
 
     if (firebaseService.isConfigured()) {
       await firebaseService.updateTransaction(id, normalizedUpdates);
+      const latest = await this.getTransactions({ id });
+      return latest[0] || null;
     }
 
-    const txns = readJson(TXN_KEY, []).map(normalizeTransaction).filter(Boolean);
-    const idx = txns.findIndex((t) => t.id === id);
-    if (idx !== -1) {
-      txns[idx] = withLegacyAliases({ ...txns[idx], ...normalizedUpdates, id });
-      writeJson(TXN_KEY, txns.map(withLegacyAliases));
-      return txns[idx];
-    }
-    return null;
+    const idx = memoryStore.transactions.findIndex((t) => t.id === id);
+    if (idx === -1) return null;
+    memoryStore.transactions[idx] = withLegacyAliases({ ...memoryStore.transactions[idx], ...normalizedUpdates, id });
+    return memoryStore.transactions[idx];
   },
 
   async fetchTransactions(filters = {}) {
@@ -205,18 +167,18 @@ export const transactionService = {
   async addAuditLog(entry) {
     if (firebaseService.isConfigured()) {
       await firebaseService.addAuditLog(entry);
+      return entry;
     }
-    const logs = readJson(AUDIT_KEY, []);
-    logs.push(entry);
-    writeJson(AUDIT_KEY, logs);
+    memoryStore.auditLogs.push(entry);
     return entry;
   },
 
   async fetchAuditLogs() {
-    if (firebaseService.isConfigured()) {
-      const remote = await firebaseService.fetchAuditLogs();
-      if (Array.isArray(remote)) return remote;
-    }
-    return readJson(AUDIT_KEY, []);
+    if (firebaseService.isConfigured()) return firebaseService.fetchAuditLogs();
+    return [...memoryStore.auditLogs];
+  },
+
+  getCurrentUser() {
+    return firebaseService.getCurrentUser();
   }
 };
