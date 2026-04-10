@@ -1,26 +1,46 @@
-(function() {
-  const currentPath = window.location.pathname.split('/').pop().split('?')[0];
+import { firebaseService } from './src/services/firebaseService.js';
+
+(function () {
+  const currentPath = window.location.pathname.split('/').pop().split('?')[0] || 'index.html';
   const publicPages = ['login.html'];
 
   if (publicPages.includes(currentPath)) return;
 
-  const userConfig = localStorage.getItem('current_user');
-  if (!userConfig) {
-    if (currentPath && currentPath !== 'login.html') {
+  function allowWithFallbackUser() {
+    const localUser = localStorage.getItem('current_user');
+    if (!localUser) {
       sessionStorage.setItem('redirect_after_login', currentPath);
+      window.location.href = 'login.html';
+      return;
     }
-    window.location.href = 'login.html';
+    const user = JSON.parse(localUser);
+    window.CurrentUser = user;
+  }
+
+  if (!firebaseService.isConfigured()) {
+    allowWithFallbackUser();
     return;
   }
 
-  const user = JSON.parse(userConfig);
-  const staffBlockedPages = ['settings.html', 'approvals.html', 'audit-log.html', 'export.html', 'analysis.html'];
+  firebaseService.onAuthStateChanged(async (user) => {
+    if (!user) {
+      sessionStorage.setItem('redirect_after_login', currentPath);
+      window.location.href = 'login.html';
+      return;
+    }
 
-  if (user.role === 'staff' && staffBlockedPages.includes(currentPath)) {
-    alert('Security Rules: Staff accounts are not authorized to view this module. Redirecting to Dashboard.');
-    window.location.href = 'dashboard.html';
-    return;
-  }
-
-  window.CurrentUser = user;
+    try {
+      const profile = await firebaseService.fetchUserProfile(user.uid);
+      const role = (profile && profile.role) || 'staff';
+      const appUser = {
+        uid: user.uid,
+        email: user.email,
+        username: (profile && profile.username) || user.email,
+        role
+      };
+      window.CurrentUser = appUser;
+    } catch (_) {
+      window.CurrentUser = { uid: user.uid, email: user.email, username: user.email, role: 'staff' };
+    }
+  });
 })();
